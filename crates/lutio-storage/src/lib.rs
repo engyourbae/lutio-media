@@ -784,9 +784,11 @@ mod tests {
     #[tokio::test]
     async fn export_and_import_settings_roundtrip() -> LutioResult<()> {
         let db = Storage::open_in_memory().await?;
-        let mut prefs = AppPreferences::default();
-        prefs.language = Language::Id;
-        prefs.reduced_motion = true;
+             let prefs = AppPreferences {
+            language: Language::Id,
+            reduced_motion: true,
+            ..Default::default()
+        };
         db.save_preferences(&prefs).await?;
         let export = db.export_settings().await?;
         let json =
