@@ -2,8 +2,8 @@
   "name": "Luti'O Media",
   "short_name": "Luti'O",
   "description": "One Hub. All Your Entertainment. Unified official-API media hub for YouTube, Spotify, and SoundCloud.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
@@ -21,19 +21,19 @@
   ],
   "icons": [
     {
-      "src": "/icons/icon-192x192.png",
+      "src": "./icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512x512.png",
+      "src": "./icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/maskable-512x512.png",
+      "src": "./icons/maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -43,10 +43,10 @@
     {
       "name": "Universal Search",
       "short_name": "Search",
-      "url": "/?tab=search",
+      "url": "./?tab=search",
       "icons": [
         {
-          "src": "/icons/icon-192x192.png",
+          "src": "./icons/icon-192x192.png",
           "sizes": "192x192"
         }
       ]
@@ -54,10 +54,10 @@
     {
       "name": "My Library",
       "short_name": "Library",
-      "url": "/?tab=library",
+      "url": "./?tab=library",
       "icons": [
         {
-          "src": "/icons/icon-192x192.png",
+          "src": "./icons/icon-192x192.png",
           "sizes": "192x192"
         }
       ]
