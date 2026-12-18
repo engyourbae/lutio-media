@@ -175,7 +175,7 @@ pub fn validate_thumbnail_url(raw: &str) -> Option<String> {
 }
 
 fn host_matches(host: &str, allowed: &[&str]) -> bool {
-    allowed.iter().any(|entry| host == *entry)
+    allowed.contains(&host)
 }
 
 fn is_safe_id_segment(id: &str) -> bool {
