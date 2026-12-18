@@ -20,7 +20,19 @@ jobs:
           node-version: "20"
       - run: npm install
       - run: npm run check:pwa
-      - run: npm run build
+      - name: Determine GitHub Pages base path
+        id: pages-base
+        shell: bash
+        run: |
+          REPO="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          if [ "${REPO,,}" = "${OWNER,,}.github.io" ]; then
+            echo "base=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=/${REPO}/" >> "$GITHUB_OUTPUT"
+          fi
+      - run: npm run typecheck
+      - run: npx vite build --base="${{ steps.pages-base.outputs.base }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
