@@ -2,18 +2,19 @@
  * Strictly caches ONLY same-origin static application shell assets.
  * NEVER caches protected media streams, OAuth/token responses, third-party APIs, or provider embeds.
  */
-const SHELL_CACHE = "lutio-shell-v1";
-const STATIC_CACHE = "lutio-static-v1";
+const SHELL_CACHE = "lutio-shell-v2";
+const STATIC_CACHE = "lutio-static-v2";
+const APP_INDEX_URL = new URL("./index.html", self.location.href).href;
 
 const SHELL_ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/icons/lutio-mark.svg",
-  "/icons/favicon-32x32.png",
-  "/icons/icon-192x192.png",
-  "/icons/icon-512x512.png",
-  "/icons/maskable-512x512.png"
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/lutio-mark.svg",
+  "./icons/favicon-32x32.png",
+  "./icons/icon-192x192.png",
+  "./icons/icon-512x512.png",
+  "./icons/maskable-512x512.png"
 ];
 
 // Never intercept or cache external origins or auth/media endpoints.
@@ -66,11 +67,11 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put("/index.html", copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put(APP_INDEX_URL, copy));
           }
           return response;
         })
-        .catch(() => caches.match("/index.html"))
+        .catch(() => caches.match(APP_INDEX_URL))
     );
     return;
   }
