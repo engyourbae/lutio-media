@@ -7,9 +7,12 @@ import { isTauriRuntime } from "./lib/platform";
 // Register Service Worker only on Web/PWA HTTPS origins (never inside Tauri local protocol).
 if (!isTauriRuntime() && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js").catch(() => {
-      // Non-fatal in restricted browsing contexts
-    });
+    const baseUrl = import.meta.env.BASE_URL;
+    void navigator.serviceWorker
+      .register(`${baseUrl}sw.js`, { scope: baseUrl })
+      .catch(() => {
+        // Non-fatal in restricted browsing contexts
+      });
   });
 }
 
