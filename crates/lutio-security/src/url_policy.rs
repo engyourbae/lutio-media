@@ -1,5 +1,5 @@
 use lutio_core::{ContentType, LutioError, LutioResult, ProviderId};
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr};
 use url::Url;
 
 /// Canonical hosts strictly permitted for official provider navigation and embedding.
@@ -41,22 +41,57 @@ pub struct ResolvedProviderUrl {
     pub embed_url: Option<String>,
 }
 
+fn is_forbidden_ipv4(v4: Ipv4Addr) -> bool {
+    let octets = v4.octets();
+    let is_cgnat = octets[0] == 100 && (64..=127).contains(&octets[1]);
+    let is_this_network = octets[0] == 0;
+    v4.is_loopback()
+        || v4.is_private()
+        || v4.is_link_local()
+        || v4.is_unspecified()
+        || v4.is_broadcast()
+        || v4.is_multicast()
+        || is_cgnat
+        || is_this_network
+}
+
 fn is_forbidden_host(host: &str) -> bool {
-    let lower = host.trim_start_matches('[').trim_end_matches(']').trim_end_matches('.').to_ascii_lowercase();
+    let lower = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .trim_end_matches('.')
+        .to_ascii_lowercase();
     if lower == "localhost" || lower.ends_with(".localhost") || lower.ends_with(".local") {
         return true;
     }
     if let Ok(ip) = lower.parse::<IpAddr>() {
         return match ip {
-            IpAddr::V4(v4) => {
-                v4.is_loopback()
-                    || v4.is_private()
-                    || v4.is_link_local()
-                    || v4.is_unspecified()
-                    || v4.is_broadcast()
-                    || v4.is_multicast()
+            IpAddr::V4(v4) => is_forbidden_ipv4(v4),
+            IpAddr::V6(v6) => {
+                let segs = v6.segments();
+                let is_mapped_v4 = segs[0] == 0
+                    && segs[1] == 0
+                    && segs[2] == 0
+                    && segs[3] == 0
+                    && segs[4] == 0
+                    && segs[5] == 0xffff;
+                if is_mapped_v4 {
+                    let v4 = Ipv4Addr::new(
+                        (segs[6] >> 8) as u8,
+                        (segs[6] & 0xff) as u8,
+                        (segs[7] >> 8) as u8,
+                        (segs[7] & 0xff) as u8,
+                    );
+                    return is_forbidden_ipv4(v4);
+                }
+                let is_ula = (segs[0] & 0xfe00) == 0xfc00;
+                let is_link_local = (segs[0] & 0xffc0) == 0xfe80;
+                v6.is_loopback()
+                    || v6.is_unspecified()
+                    || v6.is_multicast()
+                    || is_ula
+                    || is_link_local
             }
-            IpAddr::V6(v6) => v6.is_loopback() || v6.is_unspecified() || v6.is_multicast(),
         };
     }
     false
@@ -72,7 +107,9 @@ pub fn validate_external_url(raw: &str) -> LutioResult<Url> {
         ));
     }
     if trimmed.chars().any(|c| c.is_control()) {
-        return Err(LutioError::UnsafeUrl("URL contains control characters".to_string()));
+        return Err(LutioError::UnsafeUrl(
+            "URL contains control characters".to_string(),
+        ));
     }
 
     let parsed = Url::parse(trimmed)
@@ -144,6 +181,8 @@ fn host_matches(host: &str, allowed: &[&str]) -> bool {
 fn is_safe_id_segment(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 128
+        && id != "."
+        && id != ".."
         && id
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.')
@@ -178,7 +217,9 @@ fn parse_youtube_url(parsed: &Url, privacy_mode: bool) -> LutioResult<ResolvedPr
             .copied()
             .ok_or_else(|| LutioError::UnsupportedUrl("Missing YouTube video ID".to_string()))?;
         if !is_safe_id_segment(vid) {
-            return Err(LutioError::InvalidInput("Invalid YouTube video ID".to_string()));
+            return Err(LutioError::InvalidInput(
+                "Invalid YouTube video ID".to_string(),
+            ));
         }
         return Ok(ResolvedProviderUrl {
             provider: ProviderId::YouTube,
@@ -195,7 +236,9 @@ fn parse_youtube_url(parsed: &Url, privacy_mode: bool) -> LutioResult<ResolvedPr
         .map(|(_, v)| v.into_owned())
     {
         if !is_safe_id_segment(&vid) {
-            return Err(LutioError::InvalidInput("Invalid YouTube video ID".to_string()));
+            return Err(LutioError::InvalidInput(
+                "Invalid YouTube video ID".to_string(),
+            ));
         }
         return Ok(ResolvedProviderUrl {
             provider: ProviderId::YouTube,
@@ -281,7 +324,9 @@ fn parse_spotify_url(parsed: &Url) -> LutioResult<ResolvedProviderUrl> {
             }
         };
         if !is_safe_id_segment(id) {
-            return Err(LutioError::InvalidInput("Invalid Spotify content ID".to_string()));
+            return Err(LutioError::InvalidInput(
+                "Invalid Spotify content ID".to_string(),
+            ));
         }
         return Ok(ResolvedProviderUrl {
             provider: ProviderId::Spotify,
@@ -314,6 +359,11 @@ fn parse_soundcloud_url(parsed: &Url) -> LutioResult<ResolvedProviderUrl> {
             "SoundCloud search/discover pages cannot be embedded".to_string(),
         ));
     }
+    if !segments.iter().all(|seg| is_safe_id_segment(seg)) {
+        return Err(LutioError::InvalidInput(
+            "Invalid SoundCloud URL path segment".to_string(),
+        ));
+    }
 
     let content_type = if segments.len() >= 3 && segments[1] == "sets" {
         ContentType::Playlist
@@ -323,10 +373,7 @@ fn parse_soundcloud_url(parsed: &Url) -> LutioResult<ResolvedProviderUrl> {
         ContentType::Track
     };
 
-    let canonical = format!(
-        "https://soundcloud.com/{}",
-        segments.join("/")
-    );
+    let canonical = format!("https://soundcloud.com/{}", segments.join("/"));
     let encoded = url::form_urlencoded::byte_serialize(canonical.as_bytes()).collect::<String>();
     let embed_url = match content_type {
         ContentType::Artist => None,
