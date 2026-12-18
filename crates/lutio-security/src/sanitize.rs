@@ -3,11 +3,11 @@ use lutio_core::{LutioError, LutioResult};
 pub const MAX_QUERY_LEN: usize = 200;
 pub const MAX_COLLECTION_NAME_LEN: usize = 80;
 
-/// Normalizes and strips control characters from search queries without modifying meaning.
+/// Normalizes and strips non-whitespace control characters from search queries.
 pub fn sanitize_search_query(raw: &str) -> String {
     let cleaned: String = raw
         .chars()
-        .filter(|c| !c.is_control())
+        .filter(|c| !c.is_control() || c.is_whitespace())
         .collect();
     let collapsed = cleaned.split_whitespace().collect::<Vec<&str>>().join(" ");
     collapsed.chars().take(MAX_QUERY_LEN).collect()
@@ -16,9 +16,9 @@ pub fn sanitize_search_query(raw: &str) -> String {
 pub fn validate_collection_name(raw: &str) -> LutioResult<String> {
     let cleaned: String = raw
         .chars()
-        .filter(|c| !c.is_control())
+        .filter(|c| !c.is_control() || c.is_whitespace())
         .collect();
-    let trimmed = cleaned.trim().to_string();
+    let trimmed = cleaned.split_whitespace().collect::<Vec<&str>>().join(" ");
     if trimmed.is_empty() {
         return Err(LutioError::InvalidInput(
             "Collection name cannot be empty".to_string(),
