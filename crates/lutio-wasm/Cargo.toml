@@ -14,6 +14,6 @@ workspace = true
 
 [dependencies]
 lutio-core.workspace = true
-lutio-security = { workspace = true, default-features = false }
+lutio-security = { path = "../lutio-security", default-features = false }
 serde_json.workspace = true
 wasm-bindgen.workspace = true
