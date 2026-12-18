@@ -31,7 +31,11 @@ pub fn build_test_client() -> LutioResult<Client> {
         })
 }
 
-pub fn map_http_status(provider: &str, status: reqwest::StatusCode, retry_after: Option<u64>) -> LutioError {
+pub fn map_http_status(
+    provider: &str,
+    status: reqwest::StatusCode,
+    retry_after: Option<u64>,
+) -> LutioError {
     match status.as_u16() {
         401 | 403 => LutioError::AuthExpired(provider.to_string()),
         404 => LutioError::NotFound(format!("{provider} resource not found")),

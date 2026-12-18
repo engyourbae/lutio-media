@@ -187,7 +187,10 @@ impl Storage {
         Ok(())
     }
 
-    pub async fn list_favorites(&self, provider: Option<ProviderId>) -> LutioResult<Vec<SavedItem>> {
+    pub async fn list_favorites(
+        &self,
+        provider: Option<ProviderId>,
+    ) -> LutioResult<Vec<SavedItem>> {
         let rows = match provider {
             Some(p) => {
                 sqlx::query(
@@ -276,7 +279,10 @@ impl Storage {
                 id: row.try_get("id").map_err(map_row_err)?,
                 name: row.try_get("name").map_err(map_row_err)?,
                 description: row.try_get("description").map_err(map_row_err)?,
-                item_count: row.try_get::<i64, _>("item_count").map_err(map_row_err)?.max(0) as u64,
+                item_count: row
+                    .try_get::<i64, _>("item_count")
+                    .map_err(map_row_err)?
+                    .max(0) as u64,
                 created_at_ms: row.try_get("created_at_ms").map_err(map_row_err)?,
                 updated_at_ms: row.try_get("updated_at_ms").map_err(map_row_err)?,
             });
@@ -745,7 +751,9 @@ mod tests {
         db.save_favorite(&item).await?;
         assert_eq!(db.list_favorites(None).await?.len(), 1);
 
-        let col = db.create_collection("col-1", "Study Mix", Some("Focus items")).await?;
+        let col = db
+            .create_collection("col-1", "Study Mix", Some("Focus items"))
+            .await?;
         assert_eq!(col.name, "Study Mix");
         db.add_item_to_collection(&col.id, &item).await?;
         let cols = db.list_collections().await?;
@@ -755,7 +763,8 @@ mod tests {
         db.record_recent_item(&item).await?;
         assert_eq!(db.list_recent_items(10).await?.len(), 1);
 
-        db.record_search_query("rust tauri", &[ProviderId::YouTube, ProviderId::Spotify]).await?;
+        db.record_search_query("rust tauri", &[ProviderId::YouTube, ProviderId::Spotify])
+            .await?;
         assert_eq!(db.list_search_history(10).await?.len(), 1);
 
         db.cache_put("k1", r#"{"ok":true}"#, 60_000, 20).await?;
@@ -780,14 +789,17 @@ mod tests {
         prefs.reduced_motion = true;
         db.save_preferences(&prefs).await?;
         let export = db.export_settings().await?;
-        let json = serde_json::to_string(&export)
-            .map_err(|e| LutioError::Serialization(e.to_string()))?;
+        let json =
+            serde_json::to_string(&export).map_err(|e| LutioError::Serialization(e.to_string()))?;
 
         let db2 = Storage::open_in_memory().await?;
         let imported = db2.import_settings_json(&json).await?;
         assert_eq!(imported.language, Language::Id);
         assert!(imported.reduced_motion);
-        assert!(db2.import_settings_json(r#"{"schema_version":99}"#).await.is_err());
+        assert!(db2
+            .import_settings_json(r#"{"schema_version":99}"#)
+            .await
+            .is_err());
         Ok(())
     }
 

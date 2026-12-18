@@ -97,7 +97,9 @@ impl AesGcmVault {
         let plaintext = cipher
             .decrypt(Nonce::from_slice(&nonce_bytes), ciphertext.as_ref())
             .map_err(|_| {
-                LutioError::Security("Token decryption failed (invalid key or tampered data)".to_string())
+                LutioError::Security(
+                    "Token decryption failed (invalid key or tampered data)".to_string(),
+                )
             })?;
         let text = String::from_utf8(plaintext)
             .map_err(|e| LutioError::Security(format!("Invalid UTF-8 plaintext: {e}")))?;
@@ -108,7 +110,9 @@ impl AesGcmVault {
 impl SecretVault for AesGcmVault {
     fn store_secret(&self, key: &str, value: &str) -> LutioResult<()> {
         if key.trim().is_empty() {
-            return Err(LutioError::InvalidInput("Secret key cannot be empty".to_string()));
+            return Err(LutioError::InvalidInput(
+                "Secret key cannot be empty".to_string(),
+            ));
         }
         let encrypted = self.encrypt(value)?;
         let mut guard = self

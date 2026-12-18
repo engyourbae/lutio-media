@@ -49,7 +49,10 @@ mod tests {
                 .starts_with("https://www.youtube-nocookie.com/embed/"));
         }
 
-        let sp = parse_provider_url("https://open.spotify.com/intl-id/track/4uLU6hMCjMI75M1A2tKUQC", true);
+        let sp = parse_provider_url(
+            "https://open.spotify.com/intl-id/track/4uLU6hMCjMI75M1A2tKUQC",
+            true,
+        );
         assert!(sp.is_ok());
         if let Ok(resolved) = sp {
             assert_eq!(resolved.provider, ProviderId::Spotify);
@@ -89,7 +92,10 @@ mod tests {
         assert!(pair.is_ok());
         if let Ok(p) = pair {
             assert_eq!(p.method, "S256");
-            assert_eq!(compute_s256_challenge(&p.verifier).ok().as_deref(), Some(p.challenge.as_str()));
+            assert_eq!(
+                compute_s256_challenge(&p.verifier).ok().as_deref(),
+                Some(p.challenge.as_str())
+            );
         }
 
         let state = generate_oauth_state();
@@ -100,13 +106,18 @@ mod tests {
         let stored = vault.store_secret("spotify_token", "demo-access-token");
         assert!(stored.is_ok());
         let fetched = vault.get_secret("spotify_token");
-        assert_eq!(fetched.ok().flatten().map(|z| z.to_string()).as_deref(), Some("demo-access-token"));
+        assert_eq!(
+            fetched.ok().flatten().map(|z| z.to_string()).as_deref(),
+            Some("demo-access-token")
+        );
 
-        let mut env = vault.encrypt("secret-value").unwrap_or(EncryptedTokenEnvelope {
-            version: 1,
-            nonce_b64: String::new(),
-            ciphertext_b64: String::new(),
-        });
+        let mut env = vault
+            .encrypt("secret-value")
+            .unwrap_or(EncryptedTokenEnvelope {
+                version: 1,
+                nonce_b64: String::new(),
+                ciphertext_b64: String::new(),
+            });
         env.ciphertext_b64 = "AAAA".to_string();
         assert!(vault.decrypt(&env).is_err());
     }

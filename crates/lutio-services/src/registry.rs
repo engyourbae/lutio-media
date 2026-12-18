@@ -1,5 +1,7 @@
 use crate::{SoundCloudProvider, SpotifyProvider, YouTubeProvider};
-use lutio_core::{LutioError, LutioResult, MediaProvider, ProviderDescriptor, ProviderHealth, ProviderId};
+use lutio_core::{
+    LutioError, LutioResult, MediaProvider, ProviderDescriptor, ProviderHealth, ProviderId,
+};
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
@@ -30,30 +32,30 @@ impl ProviderRegistry {
         let sp_token = std::env::var("SPOTIFY_ACCESS_TOKEN").ok();
         let sc_token = std::env::var("SOUNDCLOUD_ACCESS_TOKEN").ok();
 
-        registry.register(Arc::new(YouTubeProvider::new(yt_key, youtube_privacy_mode)?))?;
+        registry.register(Arc::new(YouTubeProvider::new(
+            yt_key,
+            youtube_privacy_mode,
+        )?))?;
         registry.register(Arc::new(SpotifyProvider::new(sp_token)?))?;
         registry.register(Arc::new(SoundCloudProvider::new(sc_token)?))?;
         Ok(registry)
     }
 
     pub fn register(&self, provider: Arc<dyn MediaProvider>) -> LutioResult<()> {
-        let mut guard = self
-            .providers
-            .write()
-            .map_err(|_| LutioError::ProviderUnavailable("registry".to_string(), "lock poisoned".to_string()))?;
+        let mut guard = self.providers.write().map_err(|_| {
+            LutioError::ProviderUnavailable("registry".to_string(), "lock poisoned".to_string())
+        })?;
         guard.insert(provider.provider_id(), provider);
         Ok(())
     }
 
     pub fn get(&self, id: ProviderId) -> LutioResult<Arc<dyn MediaProvider>> {
-        let guard = self
-            .providers
-            .read()
-            .map_err(|_| LutioError::ProviderUnavailable("registry".to_string(), "lock poisoned".to_string()))?;
-        guard
-            .get(&id)
-            .cloned()
-            .ok_or_else(|| LutioError::NotFound(format!("Provider '{}' is not registered", id.as_str())))
+        let guard = self.providers.read().map_err(|_| {
+            LutioError::ProviderUnavailable("registry".to_string(), "lock poisoned".to_string())
+        })?;
+        guard.get(&id).cloned().ok_or_else(|| {
+            LutioError::NotFound(format!("Provider '{}' is not registered", id.as_str()))
+        })
     }
 
     pub fn list_descriptors(&self) -> Vec<ProviderDescriptor> {

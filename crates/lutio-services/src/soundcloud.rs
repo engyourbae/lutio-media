@@ -51,7 +51,11 @@ impl SoundCloudProvider {
     pub fn new(access_token: Option<String>) -> LutioResult<Self> {
         let token = access_token.and_then(|t| {
             let trimmed = t.trim().to_string();
-            if trimmed.is_empty() { None } else { Some(trimmed) }
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed)
+            }
         });
         Ok(Self {
             client: build_production_client()?,
@@ -136,7 +140,9 @@ impl MediaProvider for SoundCloudProvider {
         })?;
         let q = query.query.trim();
         if q.is_empty() {
-            return Err(LutioError::InvalidInput("Search query cannot be empty".to_string()));
+            return Err(LutioError::InvalidInput(
+                "Search query cannot be empty".to_string(),
+            ));
         }
 
         let offset = query
@@ -168,10 +174,9 @@ impl MediaProvider for SoundCloudProvider {
             return Err(map_http_status("soundcloud", status, retry_after));
         }
 
-        let tracks: Vec<ScTrack> = resp
-            .json()
-            .await
-            .map_err(|e| LutioError::Serialization(format!("SoundCloud search decode error: {e}")))?;
+        let tracks: Vec<ScTrack> = resp.json().await.map_err(|e| {
+            LutioError::Serialization(format!("SoundCloud search decode error: {e}"))
+        })?;
 
         let count = tracks.len() as u32;
         let items = tracks
@@ -189,7 +194,10 @@ impl MediaProvider for SoundCloudProvider {
                     provider: ProviderId::SoundCloud,
                     content_type: ContentType::Track,
                     title: t.title,
-                    creator: t.user.map(|u| u.username).unwrap_or_else(|| "SoundCloud Creator".to_string()),
+                    creator: t
+                        .user
+                        .map(|u| u.username)
+                        .unwrap_or_else(|| "SoundCloud Creator".to_string()),
                     creator_url,
                     thumbnail_url: t.artwork_url.as_deref().and_then(validate_thumbnail_url),
                     embed_url: Some(Self::widget_url(&valid_url)),
@@ -219,7 +227,9 @@ impl MediaProvider for SoundCloudProvider {
     async fn resolve(&self, raw_url: &str) -> LutioResult<MediaItem> {
         let resolved = parse_provider_url(raw_url, true)?;
         if resolved.provider != ProviderId::SoundCloud {
-            return Err(LutioError::UnsupportedUrl("URL does not belong to SoundCloud".to_string()));
+            return Err(LutioError::UnsupportedUrl(
+                "URL does not belong to SoundCloud".to_string(),
+            ));
         }
 
         let mut title = format!("SoundCloud {}", resolved.content_id);
@@ -282,10 +292,9 @@ impl MediaProvider for SoundCloudProvider {
         if !resp.status().is_success() {
             return Err(map_http_status("soundcloud", resp.status(), None));
         }
-        let t: ScTrack = resp
-            .json()
-            .await
-            .map_err(|e| LutioError::Serialization(format!("SoundCloud track decode error: {e}")))?;
+        let t: ScTrack = resp.json().await.map_err(|e| {
+            LutioError::Serialization(format!("SoundCloud track decode error: {e}"))
+        })?;
         let valid_url = validate_external_url(&t.permalink_url)?.to_string();
         Ok(MediaDetails {
             item: MediaItem {
@@ -293,7 +302,11 @@ impl MediaProvider for SoundCloudProvider {
                 provider: ProviderId::SoundCloud,
                 content_type: ContentType::Track,
                 title: t.title,
-                creator: t.user.as_ref().map(|u| u.username.clone()).unwrap_or_else(|| "SoundCloud Creator".to_string()),
+                creator: t
+                    .user
+                    .as_ref()
+                    .map(|u| u.username.clone())
+                    .unwrap_or_else(|| "SoundCloud Creator".to_string()),
                 creator_url: t
                     .user
                     .and_then(|u| u.permalink_url)
@@ -307,7 +320,9 @@ impl MediaProvider for SoundCloudProvider {
                 duration_ms: t.duration,
             },
             description: t.description,
-            extra_attribution: Some("Creator attribution preserved via SoundCloud Widget.".to_string()),
+            extra_attribution: Some(
+                "Creator attribution preserved via SoundCloud Widget.".to_string(),
+            ),
             embed_supported: true,
             sdk_playback_policy_note: None,
         })
@@ -326,18 +341,27 @@ impl MediaProvider for SoundCloudProvider {
             allow_attributes: "autoplay".to_string(),
             title: format!("SoundCloud Widget — {}", item.title),
             aspect_ratio: "16 / 9".to_string(),
-            min_height_px: if item.content_type == ContentType::Playlist { 320 } else { 166 },
+            min_height_px: if item.content_type == ContentType::Playlist {
+                320
+            } else {
+                166
+            },
             attribution: "SoundCloud · Official Widget API".to_string(),
             supports_event_sync: true,
             external_url: item.external_url.clone(),
-            notice: Some("SoundCloud branding and creator attribution remain visible inside the widget.".to_string()),
+            notice: Some(
+                "SoundCloud branding and creator attribution remain visible inside the widget."
+                    .to_string(),
+            ),
         })
     }
 
     fn open_external(&self, target_url: &str) -> LutioResult<String> {
         let (provider, parsed) = lutio_security::validate_provider_url(target_url)?;
         if provider != ProviderId::SoundCloud {
-            return Err(LutioError::UnsupportedUrl("Expected a SoundCloud URL".to_string()));
+            return Err(LutioError::UnsupportedUrl(
+                "Expected a SoundCloud URL".to_string(),
+            ));
         }
         Ok(parsed.to_string())
     }
@@ -363,7 +387,8 @@ impl MediaProvider for SoundCloudProvider {
                 message: if self.access_token.is_some() {
                     "SoundCloud oEmbed reachable; OAuth token configured.".to_string()
                 } else {
-                    "SoundCloud oEmbed & Widget available; API search requires OAuth token.".to_string()
+                    "SoundCloud oEmbed & Widget available; API search requires OAuth token."
+                        .to_string()
                 },
             },
             Ok(resp) => ProviderHealth {

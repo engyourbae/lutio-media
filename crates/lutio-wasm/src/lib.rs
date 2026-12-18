@@ -47,7 +47,10 @@ mod tests {
 
     #[test]
     fn wasm_query_and_url_helpers_work_natively() {
-        assert_eq!(normalize_search_query("  ambient\nmusic  "), "ambient music");
+        assert_eq!(
+            normalize_search_query("  ambient\nmusic  "),
+            "ambient music"
+        );
         assert_eq!(lutio_wasm_version(), env!("CARGO_PKG_VERSION"));
         assert!(parse_provider_url("https://open.spotify.com/album/123456", true).is_ok());
         assert!(validate_external_url("javascript:void(0)").is_err());

@@ -45,7 +45,8 @@ impl ProviderId {
     }
 
     pub fn external_search_url(&self, query: &str) -> String {
-        let encoded = url::form_urlencoded::byte_serialize(query.trim().as_bytes()).collect::<String>();
+        let encoded =
+            url::form_urlencoded::byte_serialize(query.trim().as_bytes()).collect::<String>();
         match self {
             ProviderId::YouTube => {
                 format!("https://www.youtube.com/results?search_query={encoded}")

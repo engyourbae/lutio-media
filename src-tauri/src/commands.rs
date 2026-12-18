@@ -36,8 +36,7 @@ pub struct PkceInitResponse {
 }
 
 fn parse_provider(raw: &str) -> CmdResult<ProviderId> {
-    ProviderId::from_str(raw)
-        .map_err(|e| CommandError::from(LutioError::InvalidInput(e)))
+    ProviderId::from_str(raw).map_err(|e| CommandError::from(LutioError::InvalidInput(e)))
 }
 
 #[tauri::command]
@@ -75,7 +74,10 @@ pub async fn configure_provider_credential(
 
     if trimmed.is_empty() {
         state.vault.delete_secret(&vault_key)?;
-        tracing::info!(provider = pid.as_str(), "Cleared in-session provider credential");
+        tracing::info!(
+            provider = pid.as_str(),
+            "Cleared in-session provider credential"
+        );
     } else {
         state.vault.store_secret(&vault_key, &trimmed)?;
         tracing::info!(
@@ -86,7 +88,11 @@ pub async fn configure_provider_credential(
     }
 
     let prefs = state.preferences.read().await.clone();
-    let opt = if trimmed.is_empty() { None } else { Some(trimmed) };
+    let opt = if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed)
+    };
     match pid {
         ProviderId::YouTube => {
             let adapter = YouTubeProvider::new(opt, prefs.privacy.youtube_nocookie_mode)?;
@@ -269,12 +275,18 @@ pub async fn list_collection_items(
 }
 
 #[tauri::command]
-pub async fn delete_collection(state: State<'_, AppState>, collection_id: String) -> CmdResult<bool> {
+pub async fn delete_collection(
+    state: State<'_, AppState>,
+    collection_id: String,
+) -> CmdResult<bool> {
     Ok(state.storage.delete_collection(&collection_id).await?)
 }
 
 #[tauri::command]
-pub async fn list_recent_items(state: State<'_, AppState>, limit: u32) -> CmdResult<Vec<HistoryEntry>> {
+pub async fn list_recent_items(
+    state: State<'_, AppState>,
+    limit: u32,
+) -> CmdResult<Vec<HistoryEntry>> {
     Ok(state.storage.list_recent_items(limit).await?)
 }
 

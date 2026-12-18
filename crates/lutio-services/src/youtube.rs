@@ -103,7 +103,11 @@ impl YouTubeProvider {
     pub fn new(api_key: Option<String>, privacy_mode: bool) -> LutioResult<Self> {
         let key = api_key.and_then(|k| {
             let trimmed = k.trim().to_string();
-            if trimmed.is_empty() { None } else { Some(trimmed) }
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed)
+            }
         });
         Ok(Self {
             client: build_production_client()?,
@@ -190,14 +194,15 @@ impl MediaProvider for YouTubeProvider {
     }
 
     async fn search(&self, query: &SearchQuery) -> LutioResult<SearchPage> {
-        let api_key = self
-            .api_key
-            .as_deref()
-            .ok_or_else(|| LutioError::NotConfigured("YouTube Data API v3 key (YOUTUBE_API_KEY)".to_string()))?;
+        let api_key = self.api_key.as_deref().ok_or_else(|| {
+            LutioError::NotConfigured("YouTube Data API v3 key (YOUTUBE_API_KEY)".to_string())
+        })?;
 
         let q = query.query.trim();
         if q.is_empty() {
-            return Err(LutioError::InvalidInput("Search query cannot be empty".to_string()));
+            return Err(LutioError::InvalidInput(
+                "Search query cannot be empty".to_string(),
+            ));
         }
 
         let mut req = self
@@ -236,11 +241,23 @@ impl MediaProvider for YouTubeProvider {
         let mut items = Vec::with_capacity(parsed.items.len());
         for entry in parsed.items {
             let (id, content_type, external_url) = if let Some(vid) = entry.id.video_id {
-                (vid.clone(), ContentType::Video, format!("https://www.youtube.com/watch?v={vid}"))
+                (
+                    vid.clone(),
+                    ContentType::Video,
+                    format!("https://www.youtube.com/watch?v={vid}"),
+                )
             } else if let Some(pid) = entry.id.playlist_id {
-                (pid.clone(), ContentType::Playlist, format!("https://www.youtube.com/playlist?list={pid}"))
+                (
+                    pid.clone(),
+                    ContentType::Playlist,
+                    format!("https://www.youtube.com/playlist?list={pid}"),
+                )
             } else if let Some(cid) = entry.id.channel_id {
-                (cid.clone(), ContentType::Channel, format!("https://www.youtube.com/channel/{cid}"))
+                (
+                    cid.clone(),
+                    ContentType::Channel,
+                    format!("https://www.youtube.com/channel/{cid}"),
+                )
             } else {
                 continue;
             };
@@ -263,7 +280,10 @@ impl MediaProvider for YouTubeProvider {
                 provider: ProviderId::YouTube,
                 content_type,
                 title: entry.snippet.title,
-                creator: entry.snippet.channel_title.unwrap_or_else(|| "YouTube Creator".to_string()),
+                creator: entry
+                    .snippet
+                    .channel_title
+                    .unwrap_or_else(|| "YouTube Creator".to_string()),
                 creator_url,
                 thumbnail_url: thumb,
                 external_url,
@@ -286,10 +306,15 @@ impl MediaProvider for YouTubeProvider {
     async fn resolve(&self, raw_url: &str) -> LutioResult<MediaItem> {
         let resolved = parse_provider_url(raw_url, self.privacy_mode)?;
         if resolved.provider != ProviderId::YouTube {
-            return Err(LutioError::UnsupportedUrl("URL does not belong to YouTube".to_string()));
+            return Err(LutioError::UnsupportedUrl(
+                "URL does not belong to YouTube".to_string(),
+            ));
         }
 
-        let mut title = format!("YouTube {} ({})", resolved.content_type, resolved.content_id);
+        let mut title = format!(
+            "YouTube {} ({})",
+            resolved.content_type, resolved.content_id
+        );
         let mut creator = "YouTube".to_string();
         let mut creator_url = None;
         let mut thumbnail_url = None;
@@ -314,7 +339,10 @@ impl MediaProvider for YouTubeProvider {
                         .as_deref()
                         .and_then(|u| validate_external_url(u).ok())
                         .map(|u| u.to_string());
-                    thumbnail_url = oembed.thumbnail_url.as_deref().and_then(validate_thumbnail_url);
+                    thumbnail_url = oembed
+                        .thumbnail_url
+                        .as_deref()
+                        .and_then(validate_thumbnail_url);
                 }
             }
         }
@@ -336,10 +364,9 @@ impl MediaProvider for YouTubeProvider {
     }
 
     async fn get_details(&self, item_id: &str) -> LutioResult<MediaDetails> {
-        let api_key = self
-            .api_key
-            .as_deref()
-            .ok_or_else(|| LutioError::NotConfigured("YOUTUBE_API_KEY required for full details fetch".to_string()))?;
+        let api_key = self.api_key.as_deref().ok_or_else(|| {
+            LutioError::NotConfigured("YOUTUBE_API_KEY required for full details fetch".to_string())
+        })?;
 
         let resp = self
             .client
@@ -375,7 +402,10 @@ impl MediaProvider for YouTubeProvider {
                 provider: ProviderId::YouTube,
                 content_type: ContentType::Video,
                 title: record.snippet.title,
-                creator: record.snippet.channel_title.unwrap_or_else(|| "YouTube Creator".to_string()),
+                creator: record
+                    .snippet
+                    .channel_title
+                    .unwrap_or_else(|| "YouTube Creator".to_string()),
                 creator_url: record
                     .snippet
                     .channel_id
@@ -404,7 +434,10 @@ impl MediaProvider for YouTubeProvider {
         let embed_url = match item.content_type {
             ContentType::Video => format!("https://{host}/embed/{}?enablejsapi=1&rel=0", item.id),
             ContentType::Playlist => {
-                format!("https://{host}/embed/videoseries?list={}&enablejsapi=1&rel=0", item.id)
+                format!(
+                    "https://{host}/embed/videoseries?list={}&enablejsapi=1&rel=0",
+                    item.id
+                )
             }
             _ => {
                 return Err(LutioError::UnsupportedCapability {
@@ -431,7 +464,9 @@ impl MediaProvider for YouTubeProvider {
     fn open_external(&self, target_url: &str) -> LutioResult<String> {
         let (provider, parsed) = lutio_security::validate_provider_url(target_url)?;
         if provider != ProviderId::YouTube {
-            return Err(LutioError::UnsupportedUrl("Expected a YouTube URL".to_string()));
+            return Err(LutioError::UnsupportedUrl(
+                "Expected a YouTube URL".to_string(),
+            ));
         }
         Ok(parsed.to_string())
     }

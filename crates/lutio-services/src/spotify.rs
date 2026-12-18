@@ -104,7 +104,11 @@ impl SpotifyProvider {
     pub fn new(access_token: Option<String>) -> LutioResult<Self> {
         let token = access_token.and_then(|t| {
             let trimmed = t.trim().to_string();
-            if trimmed.is_empty() { None } else { Some(trimmed) }
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed)
+            }
         });
         Ok(Self {
             client: build_production_client()?,
@@ -193,7 +197,9 @@ impl MediaProvider for SpotifyProvider {
         })?;
         let q = query.query.trim();
         if q.is_empty() {
-            return Err(LutioError::InvalidInput("Search query cannot be empty".to_string()));
+            return Err(LutioError::InvalidInput(
+                "Search query cannot be empty".to_string(),
+            ));
         }
 
         let offset = query
@@ -241,14 +247,27 @@ impl MediaProvider for SpotifyProvider {
                 next_page_token = Some((offset + limit).to_string());
             }
             for tr in tracks.items {
-                let artists = tr.artists.iter().map(|a| a.name.as_str()).collect::<Vec<&str>>().join(", ");
-                let thumb = tr.album.as_ref().and_then(|al| al.images.first()).and_then(|im| validate_thumbnail_url(&im.url));
+                let artists = tr
+                    .artists
+                    .iter()
+                    .map(|a| a.name.as_str())
+                    .collect::<Vec<&str>>()
+                    .join(", ");
+                let thumb = tr
+                    .album
+                    .as_ref()
+                    .and_then(|al| al.images.first())
+                    .and_then(|im| validate_thumbnail_url(&im.url));
                 items.push(MediaItem {
                     id: tr.id.clone(),
                     provider: ProviderId::Spotify,
                     content_type: ContentType::Track,
                     title: tr.name,
-                    creator: if artists.is_empty() { "Spotify Artist".to_string() } else { artists },
+                    creator: if artists.is_empty() {
+                        "Spotify Artist".to_string()
+                    } else {
+                        artists
+                    },
                     creator_url: None,
                     thumbnail_url: thumb,
                     external_url: format!("https://open.spotify.com/track/{}", tr.id),
@@ -262,14 +281,26 @@ impl MediaProvider for SpotifyProvider {
 
         if let Some(albums) = parsed.albums {
             for al in albums.items {
-                let artists = al.artists.iter().map(|a| a.name.as_str()).collect::<Vec<&str>>().join(", ");
-                let thumb = al.images.first().and_then(|im| validate_thumbnail_url(&im.url));
+                let artists = al
+                    .artists
+                    .iter()
+                    .map(|a| a.name.as_str())
+                    .collect::<Vec<&str>>()
+                    .join(", ");
+                let thumb = al
+                    .images
+                    .first()
+                    .and_then(|im| validate_thumbnail_url(&im.url));
                 items.push(MediaItem {
                     id: al.id.clone(),
                     provider: ProviderId::Spotify,
                     content_type: ContentType::Album,
                     title: al.name,
-                    creator: if artists.is_empty() { "Spotify Artist".to_string() } else { artists },
+                    creator: if artists.is_empty() {
+                        "Spotify Artist".to_string()
+                    } else {
+                        artists
+                    },
                     creator_url: None,
                     thumbnail_url: thumb,
                     external_url: format!("https://open.spotify.com/album/{}", al.id),
@@ -283,13 +314,19 @@ impl MediaProvider for SpotifyProvider {
 
         if let Some(playlists) = parsed.playlists {
             for pl in playlists.items.into_iter().flatten() {
-                let thumb = pl.images.first().and_then(|im| validate_thumbnail_url(&im.url));
+                let thumb = pl
+                    .images
+                    .first()
+                    .and_then(|im| validate_thumbnail_url(&im.url));
                 items.push(MediaItem {
                     id: pl.id.clone(),
                     provider: ProviderId::Spotify,
                     content_type: ContentType::Playlist,
                     title: pl.name,
-                    creator: pl.owner.and_then(|o| o.display_name).unwrap_or_else(|| "Spotify".to_string()),
+                    creator: pl
+                        .owner
+                        .and_then(|o| o.display_name)
+                        .unwrap_or_else(|| "Spotify".to_string()),
                     creator_url: None,
                     thumbnail_url: thumb,
                     external_url: format!("https://open.spotify.com/playlist/{}", pl.id),
@@ -313,10 +350,15 @@ impl MediaProvider for SpotifyProvider {
     async fn resolve(&self, raw_url: &str) -> LutioResult<MediaItem> {
         let resolved = parse_provider_url(raw_url, true)?;
         if resolved.provider != ProviderId::Spotify {
-            return Err(LutioError::UnsupportedUrl("URL does not belong to Spotify".to_string()));
+            return Err(LutioError::UnsupportedUrl(
+                "URL does not belong to Spotify".to_string(),
+            ));
         }
 
-        let mut title = format!("Spotify {} ({})", resolved.content_type, resolved.content_id);
+        let mut title = format!(
+            "Spotify {} ({})",
+            resolved.content_type, resolved.content_id
+        );
         let mut thumbnail_url = None;
         let mut creator = "Spotify".to_string();
 
@@ -357,10 +399,9 @@ impl MediaProvider for SpotifyProvider {
     }
 
     async fn get_details(&self, item_id: &str) -> LutioResult<MediaDetails> {
-        let token = self
-            .access_token
-            .as_deref()
-            .ok_or_else(|| LutioError::NotConfigured("Spotify OAuth access token required".to_string()))?;
+        let token = self.access_token.as_deref().ok_or_else(|| {
+            LutioError::NotConfigured("Spotify OAuth access token required".to_string())
+        })?;
 
         let resp = self
             .client
@@ -376,8 +417,17 @@ impl MediaProvider for SpotifyProvider {
             .json()
             .await
             .map_err(|e| LutioError::Serialization(format!("Spotify track decode error: {e}")))?;
-        let artists = tr.artists.iter().map(|a| a.name.as_str()).collect::<Vec<&str>>().join(", ");
-        let thumb = tr.album.as_ref().and_then(|al| al.images.first()).and_then(|im| validate_thumbnail_url(&im.url));
+        let artists = tr
+            .artists
+            .iter()
+            .map(|a| a.name.as_str())
+            .collect::<Vec<&str>>()
+            .join(", ");
+        let thumb = tr
+            .album
+            .as_ref()
+            .and_then(|al| al.images.first())
+            .and_then(|im| validate_thumbnail_url(&im.url));
 
         Ok(MediaDetails {
             item: MediaItem {
@@ -431,7 +481,9 @@ impl MediaProvider for SpotifyProvider {
     fn open_external(&self, target_url: &str) -> LutioResult<String> {
         let (provider, parsed) = lutio_security::validate_provider_url(target_url)?;
         if provider != ProviderId::Spotify {
-            return Err(LutioError::UnsupportedUrl("Expected a Spotify URL".to_string()));
+            return Err(LutioError::UnsupportedUrl(
+                "Expected a Spotify URL".to_string(),
+            ));
         }
         Ok(parsed.to_string())
     }
@@ -441,7 +493,10 @@ impl MediaProvider for SpotifyProvider {
         let probe = self
             .client
             .get(&self.oembed_url)
-            .query(&[("url", "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC")])
+            .query(&[(
+                "url",
+                "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+            )])
             .send()
             .await;
         let latency = start.elapsed().as_millis() as u64;
@@ -454,7 +509,8 @@ impl MediaProvider for SpotifyProvider {
                 message: if self.access_token.is_some() {
                     "Spotify oEmbed reachable; OAuth session token configured.".to_string()
                 } else {
-                    "Spotify oEmbed & Embeds available; Web API search requires OAuth PKCE.".to_string()
+                    "Spotify oEmbed & Embeds available; Web API search requires OAuth PKCE."
+                        .to_string()
                 },
             },
             Ok(resp) => ProviderHealth {

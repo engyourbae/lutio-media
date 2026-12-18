@@ -309,7 +309,10 @@ mod tests {
                     total_results: Some(items.len() as u64),
                     external_search_url: self.id.external_search_url(&query.query),
                 }),
-                MockMode::Fail => Err(LutioError::ProviderUnavailable("mock".into(), "down".into())),
+                MockMode::Fail => Err(LutioError::ProviderUnavailable(
+                    "mock".into(),
+                    "down".into(),
+                )),
                 MockMode::Slow(ms) => {
                     tokio::time::sleep(Duration::from_millis(*ms)).await;
                     Ok(SearchPage {
@@ -395,9 +398,17 @@ mod tests {
         assert!(!res1.cache_hit);
         assert_eq!(res1.normalized_query, "test query");
         assert_eq!(res1.total_items, 1);
-        assert!(res1.groups.iter().find(|g| g.provider == ProviderId::Spotify).and_then(|g| g.error.as_ref()).is_some());
+        assert!(res1
+            .groups
+            .iter()
+            .find(|g| g.provider == ProviderId::Spotify)
+            .and_then(|g| g.error.as_ref())
+            .is_some());
         assert!(matches!(
-            res1.groups.iter().find(|g| g.provider == ProviderId::SoundCloud).and_then(|g| g.error.as_ref()),
+            res1.groups
+                .iter()
+                .find(|g| g.provider == ProviderId::SoundCloud)
+                .and_then(|g| g.error.as_ref()),
             Some(LutioError::Timeout(_))
         ));
 

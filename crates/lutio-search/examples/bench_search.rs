@@ -14,7 +14,9 @@ fn main() {
     let init_elapsed = init_start.elapsed();
 
     let _engine = SearchEngine::new(Arc::new(registry), 3, Duration::from_secs(8), 120, 60_000);
-    let history: Vec<String> = (0..100).map(|i| format!("sample media query {i}")).collect();
+    let history: Vec<String> = (0..100)
+        .map(|i| format!("sample media query {i}"))
+        .collect();
 
     let sug_start = Instant::now();
     for _ in 0..1000 {

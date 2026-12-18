@@ -112,8 +112,8 @@ pub fn validate_external_url(raw: &str) -> LutioResult<Url> {
         ));
     }
 
-    let parsed = Url::parse(trimmed)
-        .map_err(|e| LutioError::UnsafeUrl(format!("Malformed URL: {e}")))?;
+    let parsed =
+        Url::parse(trimmed).map_err(|e| LutioError::UnsafeUrl(format!("Malformed URL: {e}")))?;
 
     if parsed.scheme() != "https" {
         return Err(LutioError::UnsafeUrl(format!(
@@ -190,7 +190,10 @@ fn is_safe_id_segment(id: &str) -> bool {
 
 /// Parses an official YouTube, Spotify, or SoundCloud URL into structured content metadata
 /// and a safe official embed URL (no scraping, no unofficial proxies).
-pub fn parse_provider_url(raw: &str, youtube_privacy_mode: bool) -> LutioResult<ResolvedProviderUrl> {
+pub fn parse_provider_url(
+    raw: &str,
+    youtube_privacy_mode: bool,
+) -> LutioResult<ResolvedProviderUrl> {
     let (provider, parsed) = validate_provider_url(raw)?;
     match provider {
         ProviderId::YouTube => parse_youtube_url(&parsed, youtube_privacy_mode),
@@ -226,7 +229,9 @@ fn parse_youtube_url(parsed: &Url, privacy_mode: bool) -> LutioResult<ResolvedPr
             content_type: ContentType::Video,
             content_id: vid.to_string(),
             canonical_url: format!("https://www.youtube.com/watch?v={vid}"),
-            embed_url: Some(format!("https://{embed_host}/embed/{vid}?enablejsapi=1&rel=0")),
+            embed_url: Some(format!(
+                "https://{embed_host}/embed/{vid}?enablejsapi=1&rel=0"
+            )),
         });
     }
 
@@ -245,7 +250,9 @@ fn parse_youtube_url(parsed: &Url, privacy_mode: bool) -> LutioResult<ResolvedPr
             content_type: ContentType::Video,
             content_id: vid.clone(),
             canonical_url: format!("https://www.youtube.com/watch?v={vid}"),
-            embed_url: Some(format!("https://{embed_host}/embed/{vid}?enablejsapi=1&rel=0")),
+            embed_url: Some(format!(
+                "https://{embed_host}/embed/{vid}?enablejsapi=1&rel=0"
+            )),
         });
     }
 
@@ -276,7 +283,9 @@ fn parse_youtube_url(parsed: &Url, privacy_mode: bool) -> LutioResult<ResolvedPr
                 content_type: ContentType::Video,
                 content_id: (*id).to_string(),
                 canonical_url: format!("https://www.youtube.com/watch?v={id}"),
-                embed_url: Some(format!("https://{embed_host}/embed/{id}?enablejsapi=1&rel=0")),
+                embed_url: Some(format!(
+                    "https://{embed_host}/embed/{id}?enablejsapi=1&rel=0"
+                )),
             });
         }
     }
