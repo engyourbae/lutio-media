@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --lutio-accent: #592334;
+  --lutio-accent-hover: #6f2d42;
+  --lutio-accent-soft: #b66b82;
+}
+
+[data-accent="burgundy"] {
+  --lutio-accent: #592334;
+  --lutio-accent-hover: #6f2d42;
+  --lutio-accent-soft: #b66b82;
+}
+
+[data-accent="velvet_rose"] {
+  --lutio-accent: #732f48;
+  --lutio-accent-hover: #8a3a58;
+  --lutio-accent-soft: #c9869b;
+}
+
+[data-accent="deep_plum"] {
+  --lutio-accent: #42213d;
+  --lutio-accent-hover: #562c50;
+  --lutio-accent-soft: #a47aa0;
+}
+
+[data-accent="obsidian_slate"] {
+  --lutio-accent: #2e3440;
+  --lutio-accent-hover: #3b4252;
+  --lutio-accent-soft: #88a0b9;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #101014;
+  color: #f5f2f3;
+}
+
+body.theme-midnight {
+  background-color: #0b0b0e;
+}
+
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Crisp thin scrollbars matching dark burgundy palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #101014;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2e2931;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--lutio-accent-soft);
+}
+
+@layer utilities {
+  .lutio-card {
+    @apply rounded-xl border border-lutio-border bg-lutio-surface transition-colors;
+  }
+  .lutio-card:hover {
+    @apply border-[#44353F];
+  }
+  .lutio-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-lutio-burgundy px-4 py-2 text-sm font-medium text-lutio-text transition-colors hover:bg-lutio-burgundyHover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .lutio-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-lutio-border bg-transparent px-3 py-2 text-sm font-medium text-lutio-text transition-colors hover:bg-lutio-surfaceAlt disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .lutio-input {
+    @apply w-full rounded-lg border border-lutio-border bg-[#141419] px-3.5 py-2.5 text-sm text-lutio-text placeholder:text-lutio-muted focus:border-lutio-rose focus:outline-none focus:ring-1 focus:ring-lutio-rose;
+  }
+}

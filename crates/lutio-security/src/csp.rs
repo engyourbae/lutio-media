@@ -1,0 +1,8 @@
+/// Strict Content Security Policy definitions shared between Tauri desktop and PWA deployments.
+pub fn desktop_csp() -> &'static str {
+    "default-src 'self';      script-src 'self' https://www.youtube.com https://s.ytimg.com https://w.soundcloud.com;      style-src 'self' 'unsafe-inline';      img-src 'self' data: https://i.ytimg.com https://yt3.ggpht.com https://i.scdn.co https://mosaic.scdn.co https://*.spotifycdn.com https://i1.sndcdn.com https://a1.sndcdn.com;      frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com;      connect-src 'self' ipc: http://ipc.localhost https://www.googleapis.com https://www.youtube.com https://open.spotify.com https://api.spotify.com https://soundcloud.com https://api.soundcloud.com;      media-src 'self' https:;      font-src 'self' data:;      object-src 'none';      base-uri 'self';      form-action 'none'"
+}
+
+pub fn web_csp() -> &'static str {
+    "default-src 'self';      script-src 'self' https://www.youtube.com https://s.ytimg.com https://w.soundcloud.com;      style-src 'self' 'unsafe-inline';      img-src 'self' data: https://i.ytimg.com https://yt3.ggpht.com https://i.scdn.co https://mosaic.scdn.co https://*.spotifycdn.com https://i1.sndcdn.com https://a1.sndcdn.com;      frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com;      connect-src 'self' https://www.googleapis.com https://www.youtube.com https://open.spotify.com https://api.spotify.com https://soundcloud.com https://api.soundcloud.com;      media-src 'self' https:;      font-src 'self' data:;      object-src 'none';      base-uri 'self';      form-action 'none';      frame-ancestors 'none'"
+}

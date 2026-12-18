@@ -1,0 +1,26 @@
+[package]
+name = "lutio-security"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "URL validation, CSP policy, input sanitization, PKCE, and AES-GCM token vault for Luti'O Media"
+
+[features]
+default = ["native-crypto"]
+native-crypto = ["dep:aes-gcm", "dep:rand", "dep:zeroize"]
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+lutio-core.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+url.workspace = true
+
+aes-gcm = { workspace = true, optional = true }
+rand = { workspace = true, optional = true }
+zeroize = { workspace = true, optional = true }

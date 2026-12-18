@@ -1,0 +1,19 @@
+[package]
+name = "lutio-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "WASM-compatible Rust validation, URL resolution, and PKCE helpers for Luti'O Media PWA"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+lutio-core.workspace = true
+lutio-security = { workspace = true, default-features = false }
+serde_json.workspace = true
+wasm-bindgen.workspace = true
