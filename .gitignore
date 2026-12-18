@@ -1,0 +1,45 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.jks
+credentials.json
+
+# Rust / Cargo / Tauri
+target/
+Cargo.lock
+src-tauri/gen/
+**/*.rs.bk
+*.db
+*.db-shm
+*.db-wal
+*.corrupt.*
+
+# WASM output
+pkg/
+src/wasm-pkg/
+
+# Node / Vite / Frontend
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+.eslintcache
+
+# IDE & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Release artifacts
+release-artifacts/
+*.msi
+*.exe
+*.zip
